@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
+  <title>FAQ — ДОМ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root { --pearl: #F8F6F2; --silver-light: #E8E6E1; --silver: #B8B5AE; --silver-dark: #9A968E; --espresso: #3B2F2F; --caramel: #C19A6B; --text-soft: #7A7670; --white: #FFFFFF; --shadow: 0 8px 32px rgba(59, 47, 47, 0.06); --shadow-hover: 0 16px 48px rgba(59, 47, 47, 0.12); --radius: 24px; }
+    body { font-family: 'Inter', sans-serif; background: var(--pearl); color: var(--espresso); line-height: 1.6; overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+    h1, h2, h3, h4 { font-family: 'Playfair Display', serif; font-weight: 600; line-height: 1.15; }
+    a { text-decoration: none; color: inherit; }
+    button { font-family: inherit; cursor: pointer; border: none; background: none; }
+    img { max-width: 100%; display: block; }
+
+    /* ФОН */
+    .liquid-silver { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(ellipse 100% 80% at 20% 10%, rgba(184, 181, 174, 0.28), transparent 60%), radial-gradient(ellipse 90% 70% at 80% 30%, rgba(232, 230, 225, 0.45), transparent 60%), radial-gradient(ellipse 80% 90% at 50% 90%, rgba(184, 181, 174, 0.22), transparent 60%); animation: silverFlow 11s infinite alternate; }
+    @keyframes silverFlow { 0% { transform: scale(1); opacity: 0.8; } 50% { transform: scale(1.1) translate(-3%, 2%); opacity: 1; } 100% { transform: scale(1.05) translate(3%, -2%); opacity: 0.85; } }
+
+    /* ШАПКА */
+    header { position: sticky; top: 0; z-index: 100; background: rgba(248, 246, 242, 0.85); backdrop-filter: blur(16px); border-bottom: 1px solid rgba(184, 181, 174, 0.25); }
+    .nav-wrap { max-width: 1300px; margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; position: relative; }
+    .logo { display: flex; align-items: center; padding-left: 10px; }
+    .logo-img-wrapper { width: 60px; height: 60px; border-radius: 50%; overflow: hidden; }
+    .logo-img { width: 100%; height: 100%; object-fit: cover; box-shadow: 0 4px 10px rgba(59, 47, 47, 0.15); }
+    
+    .nav-center { position: absolute; left: 50%; transform: translateX(-50%); display: flex; gap: 36px; align-items: center; }
+    .nav-center a { font-size: 0.95rem; font-weight: 500; color: var(--text-soft); transition: color 0.3s; position: relative; padding-bottom: 4px; }
+    .nav-center a::after { content: ''; position: absolute; bottom: 0; left: 0; width: 0; height: 2px; background: var(--caramel); transition: width 0.3s; }
+    .nav-center a:hover { color: var(--espresso); }
+    .nav-center a:hover::after { width: 100%; }
+    .nav-center a.active { color: var(--espresso); font-weight: 600; }
+    .nav-center a.active::after { width: 100%; }
+    
+    .nav-right { display: flex; align-items: center; gap: 12px; }
+    .btn-nav { display: inline-flex; align-items: center; justify-content: center; height: 40px; padding: 0 24px; border-radius: 50px; font-size: 0.9rem; font-weight: 500; transition: all 0.3s; }
+    .auth-btn { background: var(--espresso); color: var(--white); }
+    .auth-btn:hover { transform: translateY(-2px); background: #2A2121; }
+
+    .burger { display: none; flex-direction: column; gap: 5px; padding: 8px; z-index: 200; }
+    .burger span { width: 24px; height: 2px; background: var(--espresso); border-radius: 2px; transition: 0.3s; }
+    .burger.active span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .burger.active span:nth-child(2) { opacity: 0; }
+    .burger.active span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    .mobile-menu { position: fixed; top: 0; right: -100%; width: 78%; max-width: 340px; height: 100vh; background: var(--pearl); z-index: 150; padding: 90px 32px 32px; transition: right 0.45s cubic-bezier(0.4, 0, 0.2, 1); display: flex; flex-direction: column; gap: 8px; }
+    .mobile-menu.open { right: 0; }
+    .mobile-menu a { font-family: 'Playfair Display', serif; font-size: 1.4rem; padding: 14px 0; border-bottom: 1px solid rgba(193, 154, 107, 0.2); }
+    .mobile-auth-btn { margin-top: 24px; width: 100%; padding: 16px; background: var(--espresso); color: var(--white) !important; border-radius: 50px; font-family: 'Inter', sans-serif; font-size: 1rem !important; font-weight: 600; text-align: center; border: none; justify-content: center; display: block; }
+    .overlay { position: fixed; inset: 0; background: rgba(59, 47, 47, 0.4); backdrop-filter: blur(4px); z-index: 140; opacity: 0; pointer-events: none; transition: 0.3s; }
+    .overlay.show { opacity: 1; pointer-events: auto; }
+
+    /* HERO */
+    .page-header { padding: 100px 24px 60px; text-align: center; position: relative; z-index: 1; }
+    .page-title { font-family: 'Playfair Display', serif; font-size: clamp(2.5rem, 7vw, 4.5rem); color: var(--espresso); margin-bottom: 16px; letter-spacing: 2px; text-transform: uppercase; animation: slideDown 0.8s ease; }
+    @keyframes slideDown { from { opacity: 0; transform: translateY(-30px); } to { opacity: 1; transform: translateY(0); } }
+    .page-sub { color: var(--text-soft); font-size: 1.1rem; max-width: 600px; margin: 0 auto; animation: slideUp 0.8s ease 0.2s both; }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* FAQ */
+    .faq-container { max-width: 900px; margin: 0 auto; padding: 0 24px 100px; position: relative; z-index: 1; display: flex; flex-direction: column; gap: 20px; }
+    
+    .faq-item { background: var(--white); border-radius: 20px; box-shadow: var(--shadow); border: 1px solid rgba(193, 154, 107, 0.15); overflow: hidden; transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); animation: fadeInUp 0.6s ease both; }
+    .faq-item:hover { border-color: var(--caramel); box-shadow: var(--shadow-hover); }
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+
+    .faq-question { padding: 28px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-weight: 600; font-size: 1.15rem; color: var(--espresso); user-select: none; transition: background 0.3s; }
+    .faq-question:hover { background: var(--pearl); }
+    .faq-icon { font-size: 1.8rem; color: var(--caramel); transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: rgba(193, 154, 107, 0.1); }
+    .faq-item.active .faq-icon { transform: rotate(135deg); background: var(--caramel); color: var(--white); }
+    
+    .faq-answer { max-height: 0; overflow: hidden; transition: max-height 0.5s cubic-bezier(0.4, 0, 0.2, 1), padding 0.5s ease; padding: 0 28px; color: var(--text-soft); font-size: 1.05rem; line-height: 1.8; }
+    .faq-item.active .faq-answer { max-height: 500px; padding-bottom: 28px; }
+
+    footer { background: var(--white); padding: 56px 24px 36px; text-align: center; border-top: 1px solid rgba(184, 181, 174, 0.3); position: relative; z-index: 1; }
+    footer p { color: var(--text-soft); font-size: 0.9rem; margin-bottom: 6px; }
+
+    @media (max-width: 1024px) { .nav-center { display: none; } .burger { display: flex; } .nav-right .auth-btn { display: none; } }
+    @media (max-width: 600px) { .page-title { font-size: 2rem; } .faq-question { padding: 20px; font-size: 1rem; } .faq-answer { font-size: 0.95rem; } }
+  </style>
+</head>
+<body>
+  <div class="liquid-silver"></div>
+
+  <header>
+    <div class="nav-wrap">
+      <a href="index.html" class="logo"><div class="logo-img-wrapper"><img src="logo.png.png" alt="ДОМ" class="logo-img"></div></a>
+      <nav class="nav-center">
+        <a href="menu.html">Меню</a>
+        <a href="delivery.html">Доставка</a>
+        <a href="reviews.html">Отзывы</a>
+        <a href="faq.html" class="active">FAQ</a>
+        <a href="index.html#contacts">Контакты</a>
+      </nav>
+      <div class="nav-right">
+        <button class="btn-nav auth-btn" onclick="window.location.href='account.html'">Личный кабинет</button>
+        <button class="burger" id="burger"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <div class="overlay" id="overlay"></div>
+  <nav class="mobile-menu" id="mobileMenu">
+    <a href="menu.html">Меню</a>
+    <a href="delivery.html">Доставка</a>
+    <a href="reviews.html">Отзывы</a>
+    <a href="faq.html" style="color: var(--caramel); font-weight: bold;">FAQ</a>
+    <a href="index.html#contacts">Контакты</a>
+    <a href="account.html" class="mobile-auth-btn">Личный кабинет</a>
+  </nav>
+
+  <div class="page-header">
+    <h1 class="page-title">ЧАСТЫЕ ВОПРОСЫ</h1>
+    <p class="page-sub">Ответы на всё, что важно знать перед заказом. Более 30 вопросов и ответов.</p>
+  </div>
+
+  <div class="faq-container" id="faqContainer"></div>
+
+  <footer>
+    <div class="logo-img-wrapper" style="margin: 0 auto 16px; width: 50px; height: 50px;"><img src="logo.png.png" alt="ДОМ" class="logo-img"></div>
+    <p style="font-family: 'Playfair Display', serif; font-size: 1.2rem; color: var(--espresso); font-weight: 600; margin-bottom: 4px;">ДОМ</p>
+    <p style="color: var(--caramel); font-weight: 500; font-size: 0.8rem; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 20px;">Премиальная кондитерская Галины Роговой</p>
+    <p>+7 (913) 221-89-80</p>
+  </footer>
+
+  <script>
+    const faqs = [
+      { q: 'Где вы находитесь?', a: 'Мы находимся по адресу: г. Барнаул, ул. Энтузиастов, 59. Работаем ежедневно: пн–пт 08:00–21:00, сб–вс 09:00–21:00.' },
+      { q: 'Сколько времени готовится торт на заказ?', a: 'Стандартный торт — 3 дня. Свадебные — 14 дней. Но есть возможность оформить торт ~2кг за 30 минут, уточняйте у менеджера.' },
+      { q: 'Есть ли доставка?', a: 'Да, мы осуществляем доставку по Барнаулу. Стоимость зависит от района. При заказе от 5000 ₽ — доставка бесплатно.' },
+      { q: 'Можно ли выбрать начинку для торта?', a: 'Конечно! В меню, при нажатии на торт, открывается карточка с полным списком начинок. Вы можете выбрать любую из них.' },
+      { q: 'Как оплатить заказ?', a: 'Оплата производится при получении заказа (наличными или картой) или онлайн на сайте (если подключена оплата).' },
+      { q: 'Можно ли заказать торт без сахара?', a: 'К сожалению, наши рецепты предполагают использование сахара. Но у нас есть десерты с меньшим содержанием сахара, уточняйте у менеджера.' },
+      { q: 'Работаете ли вы в праздничные дни?', a: 'Мы работаем в большинство праздничных дней, но график может меняться. Пожалуйста, уточняйте по телефону.' },
+      { q: 'Можно ли прийти с детьми?', a: 'Да, конечно! У нас есть детское меню и удобные места для семей с детьми.' },
+      { q: 'Можно ли заказать торт на свадьбу?', a: 'Да, мы делаем свадебные торты. Заказ принимается минимум за 14 дней.' },
+      { q: 'Какие начинки для тортов вы предлагаете?', a: 'У нас более 12 видов начинок: Сникерс, Красный бархат, Манго-маракуйя, Ваниль-клубника, Вишня-шоколад, Баноффипай, Киндер, Наполеон, Медовик, Молочная девочка, Карамельная девочка, Милка.' },
+      { q: 'Можно ли заказать бенто-торт за 15 минут?', a: 'Да, у нас всегда есть заготовки. Но время зависит от сложности дизайна. Уточняйте у менеджера.' },
+      { q: 'Есть ли у вас безглютеновые десерты?', a: 'К сожалению, пока нет. Но мы работаем над этим.' },
+      { q: 'Можно ли заказать доставку на дом?', a: 'Да, доставка по Барнаулу. Подробнее на странице «Доставка».' },
+      { q: 'Сколько стоит доставка?', a: 'В центр — 200 ₽, в отдаленные районы — от 300 ₽. При заказе от 5000 ₽ — бесплатно.' },
+      { q: 'Можно ли забрать заказ самостоятельно?', a: 'Да, самовывоз с ул. Энтузиастов, 59. Мы сообщим, когда заказ будет готов.' },
+      { q: 'Как связаться с вами?', a: 'Телефон: +7 (913) 221-89-80. Telegram: @dom_gr_entuziastov.' },
+      { q: 'Принимаете ли вы заказы на корпоративы?', a: 'Да, мы делаем корпоративные заказы. Уточняйте детали у менеджера.' },
+      { q: 'Можно ли изменить заказ после оформления?', a: 'Если заказ еще не начали готовить, можно. Свяжитесь с нами как можно скорее.' },
+      { q: 'Есть ли у вас подарочные сертификаты?', a: 'Да, есть. Уточняйте у менеджера.' },
+      { q: 'Можно ли заказать торт с фотографией?', a: 'Да, мы можем нанести фото на торт. Уточняйте стоимость и сроки.' },
+      { q: 'Какие способы оплаты вы принимаете?', a: 'Наличные, банковские карты, перевод на карту.' },
+      { q: 'Есть ли у вас парковка?', a: 'Да, рядом с кондитерской есть бесплатная парковка.' },
+      { q: 'Можно ли прийти без брони?', a: 'Да, но в выходные может быть многолюдно. Рекомендуем бронировать столик заранее.' },
+      { q: 'Есть ли у вас Wi-Fi?', a: 'Да, бесплатный Wi-Fi для гостей.' },
+      { q: 'Можно ли взять еду с собой?', a: 'Да, у нас есть упаковка для еды на вынос.' },
+      { q: 'Есть ли у вас веранда?', a: 'К сожалению, веранды нет, но у нас уютный зал.' },
+      { q: 'Можно ли заказать торт с доставкой в другой город?', a: 'Нет, доставка только по Барнаулу.' },
+      { q: 'Есть ли у вас скидки для постоянных клиентов?', a: 'Да, у нас есть система лояльности. Уточняйте у менеджера.' },
+      { q: 'Можно ли заказать торт на день рождения ребенка?', a: 'Да, у нас есть детские торты с ярким дизайном.' },
+      { q: 'Какие сроки хранения тортов?', a: 'Торты хранятся 48-72 часа в холодильнике.' },
+      { q: 'Можно ли заморозить торт?', a: 'Не рекомендуем, так как это может испортить вкус и текстуру.' },
+      { q: 'Есть ли у вас доставка на следующий день?', a: 'Да, если заказ оформлен до 18:00.' }
+    ];
+
+    const container = document.getElementById('faqContainer');
+    faqs.forEach((faq, index) => {
+      const item = document.createElement('div');
+      item.className = 'faq-item';
+      item.style.animationDelay = `${index * 0.05}s`;
+      item.innerHTML = `
+        <div class="faq-question" onclick="toggleFaq(this)">
+          <span>${faq.q}</span>
+          <span class="faq-icon">+</span>
+        </div>
+        <div class="faq-answer">${faq.a}</div>
+      `;
+      container.appendChild(item);
+    });
+
+    function toggleFaq(element) {
+      const item = element.parentElement;
+      const wasActive = item.classList.contains('active');
+      
+      // Закрываем все остальные (аккордеон)
+      document.querySelectorAll('.faq-item').forEach(el => el.classList.remove('active'));
+      
+      // Если был закрыт — открываем
+      if (!wasActive) {
+        item.classList.add('active');
+      }
+    }
+
+    const burger = document.getElementById('burger');
+    const mobileMenu = document.getElementById('mobileMenu');
+    const overlay = document.getElementById('overlay');
+    burger.addEventListener('click', () => {
+      const isOpen = mobileMenu.classList.contains('open');
+      burger.classList.toggle('active', !isOpen);
+      mobileMenu.classList.toggle('open', !isOpen);
+      overlay.classList.toggle('show', !isOpen);
+      document.body.style.overflow = !isOpen ? 'hidden' : '';
+    });
+    overlay.addEventListener('click', () => {
+      burger.classList.remove('active');
+      mobileMenu.classList.remove('open');
+      overlay.classList.remove('show');
+      document.body.style.overflow = '';
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
+  <title>Личный кабинет — Кондитерская «ДОМ»</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root { 
+      --pearl: #F8F6F2; --silver-light: #E8E6E1; --silver: #B8B5AE; --silver-dark: #9A968E; 
+      --espresso: #3B2F2F; --caramel: #C19A6B; --text-soft: #7A7670; --white: #FFFFFF; 
+      --shadow: 0 8px 32px rgba(59, 47, 47, 0.06); --shadow-hover: 0 16px 48px rgba(59, 47, 47, 0.12); 
+      --radius: 24px; --error: #C0392B; --success: #27AE60;
+    }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', sans-serif; background: var(--pearl); color: var(--espresso); line-height: 1.6; overflow-x: hidden; -webkit-font-smoothing: antialiased; min-height: 100vh; display: flex; flex-direction: column; }
+    h1, h2, h3, h4 { font-family: 'Playfair Display', serif; font-weight: 600; line-height: 1.15; }
+    a { text-decoration: none; color: inherit; }
+    button { font-family: inherit; cursor: pointer; border: none; background: none; }
+    img { max-width: 100%; display: block; }
+
+    .liquid-silver { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(ellipse 100% 80% at 20% 10%, rgba(184, 181, 174, 0.28), transparent 60%), radial-gradient(ellipse 90% 70% at 80% 30%, rgba(232, 230, 225, 0.45), transparent 60%), radial-gradient(ellipse 80% 90% at 50% 90%, rgba(184, 181, 174, 0.22), transparent 60%); animation: silverFlow 11s infinite alternate; }
+    @keyframes silverFlow { 0% { transform: scale(1); opacity: 0.8; } 50% { transform: scale(1.1) translate(-3%, 2%); opacity: 1; } 100% { transform: scale(1.05) translate(3%, -2%); opacity: 0.85; } }
+
+    header { position: sticky; top: 0; z-index: 100; background: rgba(248, 246, 242, 0.85); backdrop-filter: blur(16px); border-bottom: 1px solid rgba(184, 181, 174, 0.25); }
+    .nav-wrap { max-width: 1300px; margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; position: relative; }
+    .logo { display: flex; align-items: center; padding-left: 10px; }
+    .logo-img-wrapper { width: 60px; height: 60px; border-radius: 50%; overflow: hidden; }
+    .logo-img { width: 100%; height: 100%; object-fit: cover; box-shadow: 0 4px 10px rgba(59, 47, 47, 0.15); }
+    
+    .nav-center { position: absolute; left: 50%; transform: translateX(-50%); display: flex; gap: 36px; align-items: center; }
+    .nav-center a { font-size: 0.95rem; font-weight: 500; color: var(--text-soft); transition: color 0.3s; position: relative; padding-bottom: 4px; }
+    .nav-center a::after { content: ''; position: absolute; bottom: 0; left: 0; width: 0; height: 2px; background: var(--caramel); transition: width 0.3s; }
+    .nav-center a:hover { color: var(--espresso); }
+    .nav-center a:hover::after { width: 100%; }
+    .nav-center a.active { color: var(--espresso); font-weight: 600; }
+    .nav-center a.active::after { width: 100%; }
+    
+    .nav-right { display: flex; align-items: center; gap: 12px; }
+    .btn-nav { display: inline-flex; align-items: center; justify-content: center; height: 40px; padding: 0 24px; border-radius: 50px; font-size: 0.9rem; font-weight: 500; transition: all 0.3s; }
+    .auth-btn { background: var(--espresso); color: var(--white); }
+    .auth-btn:hover { transform: translateY(-2px); background: #2A2121; }
+    
+    .burger { display: none; flex-direction: column; gap: 5px; padding: 8px; z-index: 200; }
+    .burger span { width: 24px; height: 2px; background: var(--espresso); border-radius: 2px; transition: 0.3s; }
+    .burger.active span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .burger.active span:nth-child(2) { opacity: 0; }
+    .burger.active span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    .mobile-menu { position: fixed; top: 0; right: -100%; width: 78%; max-width: 340px; height: 100vh; background: var(--pearl); z-index: 150; padding: 90px 32px 32px; transition: right 0.45s cubic-bezier(0.4, 0, 0.2, 1); display: flex; flex-direction: column; gap: 8px; }
+    .mobile-menu.open { right: 0; }
+    .mobile-menu a { font-family: 'Playfair Display', serif; font-size: 1.4rem; padding: 14px 0; border-bottom: 1px solid rgba(193, 154, 107, 0.2); color: var(--espresso); }
+    .mobile-auth-btn { margin-top: 24px; width: 100%; padding: 16px; background: var(--espresso); color: var(--white) !important; border-radius: 50px; font-family: 'Inter', sans-serif; font-size: 1rem !important; font-weight: 600; text-align: center; border: none; justify-content: center; display: block; }
+    .overlay { position: fixed; inset: 0; background: rgba(59, 47, 47, 0.4); backdrop-filter: blur(4px); z-index: 140; opacity: 0; pointer-events: none; transition: 0.3s; }
+    .overlay.show { opacity: 1; pointer-events: auto; }
+
+    .main-content { flex: 1; position: relative; z-index: 1; display: flex; flex-direction: column; }
+    .account-container { max-width: 1000px; margin: 0 auto; padding: 60px 24px 80px; width: 100%; }
+    .account-header { display: flex; align-items: center; justify-content: center; margin-bottom: 40px; flex-wrap: wrap; gap: 20px; }
+    .account-header h1 { font-size: clamp(2rem, 4vw, 2.6rem); color: var(--espresso); text-align: center; letter-spacing: 1px; }
+
+    .modal-overlay { position: fixed; inset: 0; background: rgba(59, 47, 47, 0.35); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); display: flex; align-items: center; justify-content: center; z-index: 2000; opacity: 0; visibility: hidden; transition: opacity 0.3s ease, visibility 0.3s ease; padding: 20px; }
+    .modal-overlay.active { opacity: 1; visibility: visible; }
+    .modal-card { background: var(--white); border-radius: 24px; padding: 40px 36px; max-width: 440px; width: 100%; box-shadow: var(--shadow-hover); transform: translateY(20px) scale(0.96); transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); position: relative; border: 1px solid rgba(193,154,107,0.15); max-height: 90vh; overflow-y: auto; }
+    .modal-overlay.active .modal-card { transform: translateY(0) scale(1); }
+    
+    .modal-close { position: absolute; top: 18px; right: 18px; width: 36px; height: 36px; border-radius: 50%; border: none; background: var(--pearl); color: var(--text-soft); font-size: 1.4rem; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s ease; z-index: 10; }
+    .modal-close:hover { background: #E8C4C4; color: var(--error); transform: rotate(90deg); }
+    .modal-card h3 { font-size: 1.6rem; margin-bottom: 8px; color: var(--espresso); padding-right: 40px; }
+    .modal-card p { color: var(--text-soft); font-size: 0.95rem; line-height: 1.6; margin-bottom: 24px; padding-right: 40px; }
+    .modal-icon { width: 56px; height: 56px; border-radius: 50%; background: linear-gradient(135deg, var(--caramel), #D4B896); display: flex; align-items: center; justify-content: center; font-size: 1.6rem; margin-bottom: 20px; color: white; }
+
+    .field { margin-bottom: 20px; position: relative; }
+    .field label { display: block; font-size: 0.85rem; font-weight: 500; color: var(--espresso); margin-bottom: 8px; letter-spacing: 0.02em; }
+    .field input { width: 100%; padding: 14px 18px; border: 1.5px solid var(--silver-light); border-radius: 12px; font-family: 'Inter', sans-serif; font-size: 1rem; color: var(--espresso); background: var(--pearl); transition: all 0.25s ease; outline: none; }
+    .field input::placeholder { color: #B8AEAE; font-weight: 300; }
+    .field input:focus { border-color: var(--caramel); background: var(--white); box-shadow: 0 0 0 4px rgba(193,154,107,0.12); }
+    
+    .field.error input { border-color: var(--error); background: #FDF3F2; }
+    .field.error input:focus { box-shadow: 0 0 0 4px rgba(192, 57, 43, 0.12); }
+    .field-error-text { display: none; color: var(--error); font-size: 0.8rem; margin-top: 6px; font-weight: 500; animation: fadeIn 0.3s; }
+    .field.error .field-error-text { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
+
+    .btn-primary { width: 100%; padding: 16px 24px; border: none; border-radius: 12px; background: linear-gradient(135deg, var(--espresso), #4A3D3D); color: var(--pearl); font-family: 'Inter', sans-serif; font-size: 1rem; font-weight: 600; cursor: pointer; transition: all 0.3s ease; letter-spacing: 0.03em; }
+    .btn-primary:hover:not(:disabled) { background: linear-gradient(135deg, #4A3D3D, var(--espresso)); transform: translateY(-1px); box-shadow: 0 8px 24px rgba(59,47,47,0.25); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-secondary { width: 100%; padding: 14px 24px; border: 1.5px solid var(--silver-light); border-radius: 12px; background: transparent; color: var(--espresso); font-family: 'Inter', sans-serif; font-size: 0.95rem; font-weight: 500; cursor: pointer; transition: all 0.25s ease; margin-top: 10px; }
+    .btn-secondary:hover { border-color: var(--caramel); background: rgba(193,154,107,0.06); }
+    .btn-google { width: 100%; padding: 14px 24px; border: 1.5px solid var(--silver-light); border-radius: 12px; background: var(--white); color: var(--espresso); font-family: 'Inter', sans-serif; font-size: 0.95rem; font-weight: 500; cursor: pointer; transition: all 0.25s ease; margin-top: 10px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+    .btn-google:hover { border-color: var(--caramel); background: rgba(193,154,107,0.06); }
+    .btn-google svg { width: 20px; height: 20px; flex-shrink: 0; }
+
+    .link-text { color: var(--caramel); font-size: 0.9rem; cursor: pointer; text-decoration: none; font-weight: 500; transition: color 0.2s; }
+    .link-text:hover { color: var(--espresso); text-decoration: underline; }
+
+    .user-badge { display: flex; align-items: center; gap: 12px; background: var(--white); padding: 10px 20px; border-radius: 50px; box-shadow: var(--shadow); }
+    .user-avatar { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, var(--caramel), #D4B896); display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; font-size: 1.1rem; }
+    .tabs { display: flex; gap: 8px; background: var(--white); padding: 6px; border-radius: 16px; margin-bottom: 32px; box-shadow: var(--shadow); flex-wrap: wrap; }
+    .tab-btn { flex: 1; min-width: 100px; padding: 14px 20px; border: none; border-radius: 12px; background: transparent; font-family: 'Inter', sans-serif; font-size: 0.95rem; font-weight: 500; color: var(--text-soft); cursor: pointer; transition: all 0.3s ease; }
+    .tab-btn.active { background: var(--espresso); color: var(--pearl); box-shadow: 0 4px 16px rgba(59,47,47,0.2); }
+    .tab-content { display: none; animation: fadeIn 0.4s ease; }
+    .tab-content.active { display: block; }
+    
+    .info-card { background: var(--white); border-radius: 20px; padding: 32px; box-shadow: var(--shadow); margin-bottom: 20px; border: 1px solid rgba(193, 154, 107, 0.15); }
+    .info-row { display: flex; justify-content: space-between; padding: 16px 0; border-bottom: 1px solid var(--silver-light); }
+    .info-row:last-child { border-bottom: none; }
+    .info-label { color: var(--text-soft); font-size: 0.9rem; }
+    .info-value { font-weight: 500; color: var(--espresso); }
+
+    .order-card { border: 1px solid var(--silver-light); border-radius: 16px; padding: 20px; margin-bottom: 16px; background: var(--white); transition: border-color 0.3s; }
+    .order-card:hover { border-color: var(--caramel); }
+    .order-header { display: flex; justify-content: space-between; margin-bottom: 12px; font-weight: 600; font-size: 1.1rem; }
+    .order-status { font-size: 0.85rem; padding: 4px 12px; border-radius: 50px; background: rgba(193,154,107,0.15); color: var(--caramel); }
+    .order-date { color: var(--silver-dark); font-size: 0.85rem; margin-bottom: 12px; }
+    .order-items { font-size: 0.95rem; color: var(--text-soft); margin-bottom: 12px; }
+    .order-total { font-family: 'Playfair Display', serif; font-size: 1.2rem; font-weight: 700; color: var(--espresso); text-align: right; }
+
+    .timer-text { text-align: center; font-size: 0.85rem; color: var(--text-soft); margin-top: 12px; min-height: 20px; }
+    .timer-text.active { color: var(--caramel); font-weight: 500; }
+
+    .hidden { display: none !important; }
+    .text-center { text-align: center; }
+    .mt-20 { margin-top: 20px; }
+    .spinner { display: inline-block; width: 20px; height: 20px; border: 2.5px solid rgba(255,255,255,0.3); border-top-color: white; border-radius: 50%; animation: spin 0.7s linear infinite; margin-right: 10px; vertical-align: middle; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .divider { display: flex; align-items: center; gap: 12px; margin: 20px 0 4px; color: var(--silver); font-size: 0.8rem; }
+    .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--silver-light); }
+
+    footer { background: var(--white); padding: 56px 24px 36px; text-align: center; border-top: 1px solid rgba(184, 181, 174, 0.3); position: relative; z-index: 1; }
+    footer p { color: var(--text-soft); font-size: 0.9rem; margin-bottom: 6px; }
+
+    @media (max-width: 1024px) { .nav-center { display: none; } .burger { display: flex; } .nav-right .auth-btn { display: none; } }
+    @media (max-width: 900px) { .account-container { padding: 40px 24px 60px; } .account-header { flex-direction: column; align-items: center; text-align: center; } }
+    @media (max-width: 600px) { .modal-card { padding: 32px 24px; } .info-card { padding: 24px 20px; } .tabs { gap: 4px; } .tab-btn { padding: 12px 14px; font-size: 0.85rem; } }
+  </style>
+</head>
+<body>
+  <div class="liquid-silver"></div>
+
+  <header>
+    <div class="nav-wrap">
+      <a href="index.html" class="logo"><div class="logo-img-wrapper"><img src="logo.png.png" alt="ДОМ" class="logo-img"></div></a>
+      <nav class="nav-center">
+        <a href="menu.html">Меню</a>
+        <a href="delivery.html">Доставка</a>
+        <a href="reviews.html">Отзывы</a>
+        <a href="faq.html">FAQ</a>
+        <a href="index.html#contacts">Контакты</a>
+      </nav>
+      <div class="nav-right">
+        <button class="btn-nav auth-btn" onclick="window.location.href='account.html'">Личный кабинет</button>
+        <button class="burger" id="burger"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <div class="overlay" id="overlay"></div>
+  <nav class="mobile-menu" id="mobileMenu">
+    <a href="menu.html">Меню</a>
+    <a href="delivery.html">Доставка</a>
+    <a href="reviews.html">Отзывы</a>
+    <a href="faq.html">FAQ</a>
+    <a href="index.html#contacts">Контакты</a>
+    <a href="account.html" class="mobile-auth-btn" style="background: var(--caramel);">Личный кабинет</a>
+  </nav>
+
+  <main class="main-content">
+    <div class="account-container">
+      <div id="guestView">
+        <div class="account-header">
+          <h1>Личный кабинет</h1>
+        </div>
+        <div class="info-card text-center" style="padding: 60px 32px;">
+          <div style="font-size: 3rem; margin-bottom: 16px;">🔐</div>
+          <h2 style="font-family: 'Playfair Display', serif; font-size: 1.5rem; margin-bottom: 12px;">Войдите в аккаунт</h2>
+          <p style="color: var(--text-soft); margin-bottom: 28px; max-width: 320px; margin-left: auto; margin-right: auto;">
+            Чтобы оформлять заказы, сохранять любимые десерты и управлять профилем.
+          </p>
+          <button class="btn-primary" style="max-width: 280px; margin: 0 auto;" onclick="openAuthModal()">Вход</button>
+        </div>
+      </div>
+
+      <div id="authView" class="hidden">
+        <div class="account-header">
+          <h1>Личный кабинет</h1>
+          <div class="user-badge">
+            <div class="user-avatar" id="userAvatar">?</div>
+            <span id="userDisplayName">Пользователь</span>
+          </div>
+        </div>
+
+        <div class="tabs">
+          <button class="tab-btn active" onclick="switchTab('profile', this)">Профиль</button>
+          <button class="tab-btn" onclick="switchTab('orders', this)">Мои заказы</button>
+          <button class="tab-btn" onclick="switchTab('favorites', this)">Избранное</button>
+          <button class="tab-btn" onclick="switchTab('settings', this)">Настройки</button>
+        </div>
+
+        <div id="tab-profile" class="tab-content active">
+          <div class="info-card">
+            <h3 style="font-family: 'Playfair Display', serif; margin-bottom: 20px;">Ваши данные</h3>
+            <div class="info-row"><span class="info-label">Имя</span><span class="info-value" id="profileName">—</span></div>
+            <div class="info-row"><span class="info-label">Фамилия</span><span class="info-value" id="profileSurname">—</span></div>
+            <div class="info-row"><span class="info-label">Телефон</span><span class="info-value" id="profilePhone">—</span></div>
+            <div class="info-row"><span class="info-label">Email</span><span class="info-value" id="profileEmail">—</span></div>
+          </div>
+        </div>
+
+        <div id="tab-orders" class="tab-content">
+          <div class="info-card">
+            <h3 style="font-family: 'Playfair Display', serif; margin-bottom: 20px;">Мои заказы</h3>
+            <div id="ordersList">
+              <p class="text-center" style="color: var(--text-soft); padding: 20px;">Загрузка заказов...</p>
+            </div>
+          </div>
+        </div>
+
+        <div id="tab-favorites" class="tab-content">
+          <div class="info-card text-center" style="padding: 48px 32px;">
+            <div style="font-size: 2.5rem; margin-bottom: 12px;">🤍</div>
+            <p style="color: var(--text-soft);">Здесь появятся ваши любимые десерты.</p>
+            <p style="color: var(--silver); font-size: 0.85rem; margin-top: 8px;">Добавляйте товары в избранное из меню.</p>
+          </div>
+        </div>
+
+        <div id="tab-settings" class="tab-content">
+          <div class="info-card">
+            <h3 style="font-family: 'Playfair Display', serif; margin-bottom: 20px;">Настройки аккаунта</h3>
+            <button class="btn-secondary" onclick="signOut()" style="color: var(--error); border-color: #E8C4C4;">Выйти из аккаунта</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="logo-img-wrapper" style="margin: 0 auto 16px; width: 50px; height: 50px;"><img src="logo.png.png" alt="ДОМ" class="logo-img"></div>
+    <p style="font-family: 'Playfair Display', serif; font-size: 1.2rem; color: var(--espresso); font-weight: 600; margin-bottom: 4px;">ДОМ</p>
+    <p style="color: var(--caramel); font-weight: 500; font-size: 0.8rem; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 20px;">Премиальная кондитерская Галины Роговой</p>
+    <p>+7 (913) 221-89-80</p>
+  </footer>
+
+  <div class="modal-overlay" id="successModal">
+    <div class="modal-card">
+      <button class="modal-close" onclick="closeModal('successModal')">×</button>
+      <div class="modal-icon" style="background: linear-gradient(135deg, #7BAE7F, #A8D5A8);">✓</div>
+      <h3>Готово!</h3>
+      <p id="successText">Всё прошло успешно.</p>
+      <button class="btn-primary" onclick="closeModal('successModal')">Отлично</button>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="authModal">
+    <div class="modal-card">
+      <button class="modal-close" onclick="closeModal('authModal')">×</button>
+      <h3 id="authModalTitle">Вход в аккаунт</h3>
+      <p id="authModalSubtitle">Войдите по Email или через Google.</p>
+
+      <div class="field" id="field-email-login">
+        <label>Ваш Email</label>
+        <input type="email" id="loginEmailInput" placeholder="example@mail.ru" autocomplete="email">
+        <div class="field-error-text">Введите корректный email</div>
+      </div>
+      
+      <div class="field" id="field-password">
+        <label>Пароль</label>
+        <input type="password" id="passwordInput" placeholder="Минимум 6 символов" autocomplete="current-password">
+        <div class="field-error-text">Пароль минимум 6 символов</div>
+      </div>
+
+      <div id="registerFields" class="hidden">
+        <div class="field" id="field-phone-reg">
+          <label>Номер телефона</label>
+          <input type="tel" id="regPhone" placeholder="+7 (999) 999-99-99" autocomplete="tel">
+          <div class="field-error-text">Введите корректный номер</div>
+        </div>
+        <div class="field" id="field-name">
+          <label>Имя</label>
+          <input type="text" id="regName" placeholder="Иван" autocomplete="given-name">
+          <div class="field-error-text">Введите имя</div>
+        </div>
+        <div class="field" id="field-surname">
+          <label>Фамилия</label>
+          <input type="text" id="regSurname" placeholder="Иванов" autocomplete="family-name">
+          <div class="field-error-text">Введите фамилию</div>
+        </div>
+      </div>
+
+      <button class="btn-primary" id="authSubmitBtn" onclick="handleAuthSubmit()">Войти</button>
+      <button class="btn-secondary" id="toggleModeBtn" onclick="toggleRegisterMode()">У меня ещё нет аккаунта</button>
+
+      <div class="divider">или</div>
+
+      <button class="btn-google" onclick="handleGoogleClick(event)">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+          <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+          <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+          <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+        </svg>
+        Войти через Google
+      </button>
+
+      <div class="text-center mt-20" style="display: flex; justify-content: center; width: 100%;">
+        <span class="link-text" onclick="openResetModal()">Забыли пароль?</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="resetModal">
+    <div class="modal-card">
+      <button class="modal-close" onclick="closeModal('resetModal')">×</button>
+      <h3>Сброс пароля</h3>
+      <p>Введите email, который вы указали при регистрации. Мы отправим на него ссылку для сброса пароля.</p>
+      
+      <div class="field" id="field-reset-email">
+        <label>Email</label>
+        <input type="email" id="resetEmail" placeholder="example@mail.ru" autocomplete="email">
+        <div class="field-error-text">Введите корректный email</div>
+      </div>
+
+      <button class="btn-primary" id="resetSubmitBtn" onclick="handleResetPassword()">Отправить письмо</button>
+      <button class="btn-secondary" onclick="closeModal('resetModal')">Отмена</button>
+      
+      <p class="timer-text" id="resetTimerText"></p>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyDcI0MxExksdIi6oz5BvDaHn5Exim-AgEI",
+      authDomain: "dom-coffee.firebaseapp.com",
+      projectId: "dom-coffee",
+      storageBucket: "dom-coffee.firebasestorage.app",
+      messagingSenderId: "323210559263",
+      appId: "1:323210559263:web:b0605e6e409db00debba2a"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+
+    let googleClickAllowed = false;
+    function handleGoogleClick(event) {
+      event.preventDefault(); event.stopPropagation();
+      googleClickAllowed = true; signInWithGoogle();
+    }
+
+    function openModal(id) {
+      document.querySelectorAll('.modal-overlay.active').forEach(el => { if (el.id !== id) el.classList.remove('active'); });
+      document.getElementById(id).classList.add('active');
+    }
+    function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+    function showSuccess(text) { document.getElementById('successText').textContent = text; openModal('successModal'); }
+    function setButtonLoading(btn, loading) {
+      if (loading) { btn.disabled = true; btn.dataset.originalText = btn.innerHTML; btn.innerHTML = '<span class="spinner"></span> Подождите...'; }
+      else { btn.disabled = false; btn.innerHTML = btn.dataset.originalText || btn.innerHTML; }
+    }
+
+    function setError(fieldId, isError, customText) {
+      const field = document.getElementById(fieldId);
+      if (isError) {
+        field.classList.add('error');
+        if (customText) field.querySelector('.field-error-text').textContent = customText;
+      } else field.classList.remove('error');
+    }
+    function clearErrors() {
+      document.querySelectorAll('.field').forEach(f => f.classList.remove('error'));
+    }
+
+    function formatPhoneInput(input) {
+      let digits = input.value.replace(/\D/g, '');
+      if (digits.startsWith('8')) digits = '7' + digits.slice(1);
+      if (digits.length > 0 && !digits.startsWith('7')) digits = '7' + digits;
+      digits = digits.slice(0, 11);
+      let formatted = '';
+      if (digits.length > 0) {
+        formatted = '+7';
+        if (digits.length > 1) formatted += ' (' + digits.slice(1, 4);
+        if (digits.length >= 5) formatted += ') ' + digits.slice(4, 7);
+        if (digits.length >= 8) formatted += '-' + digits.slice(7, 9);
+        if (digits.length >= 10) formatted += '-' + digits.slice(9, 11);
+      }
+      input.value = formatted;
+    }
+    function attachPhoneMask(inputId) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      input.addEventListener('focus', () => { if (!input.value) input.value = '+7'; });
+      input.addEventListener('input', () => formatPhoneInput(input));
+      input.addEventListener('blur', () => { if (input.value === '+7' || input.value === '+7 (') input.value = ''; });
+    }
+
+    function openAuthModal() {
+      if (isRegisterMode) toggleRegisterMode();
+      clearErrors();
+      openModal('authModal');
+    }
+
+    let isRegisterMode = false;
+    function toggleRegisterMode() {
+      isRegisterMode = !isRegisterMode;
+      const regFields = document.getElementById('registerFields');
+      const title = document.getElementById('authModalTitle');
+      const subtitle = document.getElementById('authModalSubtitle');
+      const submitBtn = document.getElementById('authSubmitBtn');
+      const toggleBtn = document.getElementById('toggleModeBtn');
+      const emailField = document.getElementById('field-email-login');
+
+      clearErrors();
+
+      if (isRegisterMode) {
+        regFields.classList.remove('hidden');
+        emailField.classList.remove('hidden');
+        title.textContent = 'Регистрация';
+        subtitle.textContent = 'Создайте аккаунт, чтобы оформлять заказы.';
+        submitBtn.textContent = 'Зарегистрироваться';
+        toggleBtn.textContent = 'У меня уже есть аккаунт';
+      } else {
+        regFields.classList.add('hidden');
+        emailField.classList.remove('hidden');
+        title.textContent = 'Вход в аккаунт';
+        subtitle.textContent = 'Войдите по Email или через Google.';
+        submitBtn.textContent = 'Войти';
+        toggleBtn.textContent = 'У меня ещё нет аккаунта';
+      }
+    }
+
+    async function handleAuthSubmit() {
+      clearErrors();
+      const email = document.getElementById('loginEmailInput').value.trim();
+      const password = document.getElementById('passwordInput').value;
+      const btn = document.getElementById('authSubmitBtn');
+
+      let hasError = false;
+
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { 
+        setError('field-email-login', true); hasError = true; 
+      }
+      if (password.length < 6) { 
+        setError('field-password', true); hasError = true; 
+      }
+
+      if (isRegisterMode) {
+        const phone = document.getElementById('regPhone').value.trim();
+        const name = document.getElementById('regName').value.trim();
+        const surname = document.getElementById('regSurname').value.trim();
+        const digits = phone.replace(/\D/g, '');
+
+        if (digits.length !== 11 || !digits.startsWith('7')) { setError('field-phone-reg', true); hasError = true; }
+        if (!name) { setError('field-name', true); hasError = true; }
+        if (!surname) { setError('field-surname', true); hasError = true; }
+      }
+
+      if (hasError) return;
+
+      setButtonLoading(btn, true);
+
+      try {
+        if (isRegisterMode) {
+          const phone = document.getElementById('regPhone').value.trim();
+          const name = document.getElementById('regName').value.trim();
+          const surname = document.getElementById('regSurname').value.trim();
+          const digits = phone.replace(/\D/g, '');
+
+          const cred = await auth.createUserWithEmailAndPassword(email, password);
+          
+          await db.collection('users').doc(cred.user.uid).set({
+            name, surname, phone, email: email,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+
+          await db.collection('phones').doc(digits).set({ uid: cred.user.uid });
+
+          showSuccess('Аккаунт создан! Добро пожаловать в «ДОМ».');
+          closeModal('authModal');
+        } else {
+          await auth.signInWithEmailAndPassword(email, password);
+          closeModal('authModal');
+        }
+      } catch (error) {
+        console.error(error);
+        if (error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
+          setError('field-password', true, 'Неверный пароль');
+        } else if (error.code === 'auth/email-already-in-use') {
+          setError('field-email-login', true, 'Этот email уже занят');
+        } else if (error.code === 'auth/user-not-found') {
+          setError('field-email-login', true, 'Аккаунт не найден');
+        } else {
+          setError('field-email-login', true, 'Ошибка сервера');
+        }
+      } finally { setButtonLoading(btn, false); }
+    }
+
+    let resetTimerInterval = null;
+    let resetCooldown = 0;
+    function openResetModal() {
+      closeModal('authModal'); openModal('resetModal');
+      clearErrors();
+      resetCooldown = 0; clearInterval(resetTimerInterval);
+      document.getElementById('resetTimerText').textContent = '';
+      document.getElementById('resetTimerText').classList.remove('active');
+      document.getElementById('resetSubmitBtn').disabled = false;
+      document.getElementById('resetSubmitBtn').textContent = 'Отправить письмо';
+    }
+
+    async function handleResetPassword() {
+      clearErrors();
+      const email = document.getElementById('resetEmail').value.trim();
+      const btn = document.getElementById('resetSubmitBtn');
+      
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { 
+        setError('field-reset-email', true); return; 
+      }
+
+      setButtonLoading(btn, true);
+      try {
+        await auth.sendPasswordResetEmail(email);
+        showSuccess('Письмо отправлено! Проверьте почту (и папку «Спам»).');
+        closeModal('resetModal');
+        document.getElementById('resetEmail').value = '';
+        startResetCooldown();
+      } catch (error) {
+        console.error(error);
+        if (error.code === 'auth/user-not-found') {
+          setError('field-reset-email', true, 'Этот email не зарегистрирован');
+        } else {
+          setError('field-reset-email', true, 'Ошибка отправки');
+        }
+      } finally { setButtonLoading(btn, false); }
+    }
+
+    function startResetCooldown() {
+      resetCooldown = 60;
+      const timerText = document.getElementById('resetTimerText');
+      const submitBtn = document.getElementById('resetSubmitBtn');
+      timerText.classList.add('active'); submitBtn.disabled = true;
+      clearInterval(resetTimerInterval);
+      resetTimerInterval = setInterval(() => {
+        resetCooldown--;
+        if (resetCooldown <= 0) {
+          clearInterval(resetTimerInterval);
+          timerText.textContent = ''; timerText.classList.remove('active');
+          submitBtn.disabled = false; submitBtn.textContent = 'Отправить повторно';
+        } else { timerText.textContent = 'Повторная отправка через ' + resetCooldown + ' сек.'; }
+      }, 1000);
+    }
+
+    async function signInWithGoogle() {
+      if (!googleClickAllowed) { console.warn('Google заблокирован'); return; }
+      googleClickAllowed = false;
+      const provider = new firebase.auth.GoogleAuthProvider();
+      try {
+        const result = await auth.signInWithPopup(provider);
+        const user = result.user;
+        const userDoc = await db.collection('users').doc(user.uid).get();
+        if (!userDoc.exists) {
+          await db.collection('users').doc(user.uid).set({
+            name: user.displayName?.split(' ')[0] || '',
+            surname: user.displayName?.split(' ').slice(1).join(' ') || '',
+            email: user.email, phone: '',
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+        }
+        closeModal('authModal');
+      } catch (error) {
+        console.error(error);
+        if (error.code === 'auth/popup-closed-by-user') return;
+        setError('field-email-login', true, 'Ошибка Google');
+      }
+    }
+
+    async function signOut() {
+      try { 
+        await auth.signOut(); 
+        localStorage.removeItem('dom_cart'); 
+        showSuccess('Вы вышли из аккаунта.'); 
+      }
+      catch (error) { console.error(error); }
+    }
+
+    async function loadOrders(uid) {
+      const ordersList = document.getElementById('ordersList');
+      try {
+        const snapshot = await db.collection('orders').where('userId', '==', uid).get();
+        if (snapshot.empty) {
+          ordersList.innerHTML = '<p class="text-center" style="color: var(--text-soft); padding: 20px;">У вас пока нет заказов.</p>';
+          return;
+        }
+        
+        const orders = [];
+        snapshot.forEach(doc => orders.push(doc.data()));
+        
+        orders.sort((a, b) => {
+          const dateA = a.createdAt ? a.createdAt.toDate() : new Date(0);
+          const dateB = b.createdAt ? b.createdAt.toDate() : new Date(0);
+          return dateB - dateA;
+        });
+
+        let html = '';
+        orders.forEach(order => {
+          const dateStr = order.createdAt ? order.createdAt.toDate().toLocaleDateString('ru-RU') : 'Неизвестно';
+          const itemsStr = order.items.map(i => `${i.name} x${i.qty}${i.filling ? ' (' + i.filling + ')' : ''}${i.weight ? ' ' + i.weight + ' ' + (i.unit || 'кг') : ''}`).join(', ');
+          
+          html += `
+            <div class="order-card">
+              <div class="order-header">
+                <span>Заказ #${order.orderNumber || '0000'}</span>
+                <span class="order-status">${order.status || 'Принят'}</span>
+              </div>
+              <div class="order-date">${dateStr}</div>
+              <div class="order-items">${itemsStr}</div>
+              <div class="order-total">${order.total} ₽</div>
+            </div>
+          `;
+        });
+        ordersList.innerHTML = html;
+      } catch (e) {
+        console.error('Ошибка загрузки заказов:', e);
+        ordersList.innerHTML = '<p class="text-center" style="color: var(--error); padding: 20px;">Не удалось загрузить заказы.</p>';
+      }
+    }
+
+    auth.onAuthStateChanged(async (user) => {
+      if (user) {
+        try {
+          const userDoc = await db.collection('users').doc(user.uid).get();
+          document.getElementById('guestView').classList.add('hidden');
+          document.getElementById('authView').classList.remove('hidden');
+          
+          if (userDoc.exists) {
+            const data = userDoc.data();
+            document.getElementById('userDisplayName').textContent = data.name || 'Пользователь';
+            document.getElementById('userAvatar').textContent = (data.name || '?')[0].toUpperCase();
+            document.getElementById('profileName').textContent = data.name || '—';
+            document.getElementById('profileSurname').textContent = data.surname || '—';
+            document.getElementById('profilePhone').textContent = data.phone || '—';
+            document.getElementById('profileEmail').textContent = data.email || user.email || '—';
+          }
+          
+          loadOrders(user.uid);
+
+        } catch (e) { console.error(e); }
+      } else {
+        document.getElementById('guestView').classList.remove('hidden');
+        document.getElementById('authView').classList.add('hidden');
+        localStorage.removeItem('dom_cart');
+      }
+    });
+
+    function switchTab(tabName, btnEl) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+      document.getElementById('tab-' + tabName).classList.add('active');
+      btnEl.classList.add('active');
+    }
+
+    const burger = document.getElementById('burger');
+    const mobileMenu = document.getElementById('mobileMenu');
+    const overlay = document.getElementById('overlay');
+    if (burger) {
+      burger.addEventListener('click', () => {
+        const isOpen = mobileMenu.classList.contains('open');
+        burger.classList.toggle('active', !isOpen);
+        mobileMenu.classList.toggle('open', !isOpen);
+        overlay.classList.toggle('show', !isOpen);
+        document.body.style.overflow = !isOpen ? 'hidden' : '';
+      });
+      overlay.addEventListener('click', () => {
+        burger.classList.remove('active');
+        mobileMenu.classList.remove('open');
+        overlay.classList.remove('show');
+        document.body.style.overflow = '';
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => { 
+      attachPhoneMask('regPhone'); 
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
+  <title>ОТЗЫВЫ — ДОМ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root { --pearl: #F8F6F2; --silver-light: #E8E6E1; --silver: #B8B5AE; --silver-dark: #9A968E; --espresso: #3B2F2F; --caramel: #C19A6B; --text-soft: #7A7670; --white: #FFFFFF; --shadow: 0 8px 32px rgba(59, 47, 47, 0.06); --shadow-hover: 0 16px 48px rgba(59, 47, 47, 0.12); --radius: 24px; }
+    body { font-family: 'Inter', sans-serif; background: var(--pearl); color: var(--espresso); line-height: 1.6; overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+    h1, h2, h3, h4 { font-family: 'Playfair Display', serif; font-weight: 600; line-height: 1.15; }
+    a { text-decoration: none; color: inherit; }
+    button { font-family: inherit; cursor: pointer; border: none; background: none; }
+    
+    .liquid-silver { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(ellipse 100% 80% at 20% 10%, rgba(184, 181, 174, 0.28), transparent 60%), radial-gradient(ellipse 90% 70% at 80% 30%, rgba(232, 230, 225, 0.45), transparent 60%), radial-gradient(ellipse 80% 90% at 50% 90%, rgba(184, 181, 174, 0.22), transparent 60%); animation: silverFlow 11s infinite alternate; }
+    @keyframes silverFlow { 0% { transform: scale(1); opacity: 0.8; } 50% { transform: scale(1.1) translate(-3%, 2%); opacity: 1; } 100% { transform: scale(1.05) translate(3%, -2%); opacity: 0.85; } }
+
+    header { position: sticky; top: 0; z-index: 100; background: rgba(248, 246, 242, 0.85); backdrop-filter: blur(16px); border-bottom: 1px solid rgba(184, 181, 174, 0.25); }
+    .nav-wrap { max-width: 1300px; margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; position: relative; }
+    .logo { display: flex; align-items: center; padding-left: 10px; }
+    .logo-img-wrapper { width: 60px; height: 60px; border-radius: 50%; overflow: hidden; }
+    .logo-img { width: 100%; height: 100%; object-fit: cover; box-shadow: 0 4px 10px rgba(59, 47, 47, 0.15); }
+    
+    .nav-center { position: absolute; left: 50%; transform: translateX(-50%); display: flex; gap: 36px; align-items: center; }
+    .nav-center a { font-size: 0.95rem; font-weight: 500; color: var(--text-soft); transition: color 0.3s; position: relative; padding-bottom: 4px; }
+    .nav-center a::after { content: ''; position: absolute; bottom: 0; left: 0; width: 0; height: 2px; background: var(--caramel); transition: width 0.3s; }
+    .nav-center a:hover { color: var(--espresso); }
+    .nav-center a:hover::after { width: 100%; }
+    .nav-center a.active { color: var(--espresso); font-weight: 600; }
+    .nav-center a.active::after { width: 100%; }
+    
+    .nav-right { display: flex; align-items: center; gap: 12px; }
+    .btn-nav { display: inline-flex; align-items: center; justify-content: center; height: 40px; padding: 0 24px; border-radius: 50px; font-size: 0.9rem; font-weight: 500; background: var(--espresso); color: var(--white); transition: all 0.3s; }
+    .btn-nav:hover { transform: translateY(-2px); background: #2A2121; }
+
+    .burger { display: none; flex-direction: column; gap: 5px; padding: 8px; z-index: 200; }
+    .burger span { width: 24px; height: 2px; background: var(--espresso); border-radius: 2px; transition: 0.3s; }
+    .burger.active span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .burger.active span:nth-child(2) { opacity: 0; }
+    .burger.active span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    .mobile-menu { position: fixed; top: 0; right: -100%; width: 78%; max-width: 340px; height: 100vh; background: var(--pearl); z-index: 150; padding: 90px 32px 32px; transition: right 0.4s; display: flex; flex-direction: column; gap: 8px; }
+    .mobile-menu.open { right: 0; }
+    .mobile-menu a { font-family: 'Playfair Display', serif; font-size: 1.4rem; padding: 14px 0; border-bottom: 1px solid rgba(193, 154, 107, 0.2); }
+    .mobile-auth-btn { margin-top: 24px; width: 100%; padding: 16px; background: var(--espresso); color: var(--white) !important; border-radius: 50px; font-family: 'Inter', sans-serif; font-size: 1rem !important; font-weight: 600; text-align: center; border: none; justify-content: center; display: block; }
+    .overlay { position: fixed; inset: 0; background: rgba(59, 47, 47, 0.4); backdrop-filter: blur(4px); z-index: 140; opacity: 0; pointer-events: none; transition: 0.3s; }
+    .overlay.show { opacity: 1; pointer-events: auto; }
+
+    .page-header { padding: 80px 24px 40px; text-align: center; position: relative; z-index: 1; }
+    .page-title { font-family: 'Playfair Display', serif; font-size: clamp(2.5rem, 7vw, 4.5rem); color: var(--espresso); margin-bottom: 16px; letter-spacing: 2px; text-transform: uppercase; }
+    .page-sub { color: var(--text-soft); font-size: 1.1rem; max-width: 700px; margin: 0 auto; }
+
+    .stats-container { max-width: 900px; margin: 0 auto 50px; padding: 0 24px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; position: relative; z-index: 1; }
+    .stat-card { background: var(--white); border-radius: var(--radius); padding: 32px 20px; box-shadow: var(--shadow); border: 1px solid rgba(193, 154, 107, 0.2); text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: transform 0.3s, box-shadow 0.3s; }
+    .stat-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-hover); border-color: var(--caramel); }
+    .stat-icon { font-size: 2rem; margin-bottom: 12px; opacity: 0.8; }
+    .stat-value { font-family: 'Playfair Display', serif; font-size: 2.8rem; font-weight: 700; color: var(--espresso); line-height: 1; margin-bottom: 8px; display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .stat-value span.star { color: var(--caramel); font-size: 2rem; line-height: 1; }
+    .stat-label { color: var(--text-soft); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+
+    .controls-bar { position: sticky; top: 80px; z-index: 90; background: rgba(248, 246, 242, 0.95); backdrop-filter: blur(10px); padding: 24px 0; border-bottom: 1px solid rgba(184, 181, 174, 0.15); margin-bottom: 40px; }
+    .controls-inner { max-width: 900px; margin: 0 auto; padding: 0 24px; display: flex; flex-direction: column; gap: 20px; }
+    .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 12px; }
+    .filter-btn { padding: 12px 16px; border-radius: 50px; background: var(--white); border: 1px solid rgba(193, 154, 107, 0.2); font-size: 0.9rem; font-weight: 500; color: var(--espresso); transition: all 0.3s; text-align: center; }
+    .filter-btn:hover { border-color: var(--caramel); }
+    .filter-btn.active { background: var(--espresso); color: var(--white); border-color: var(--espresso); box-shadow: 0 4px 12px rgba(59, 47, 47, 0.2); }
+    
+    .sort-wrap { display: flex; justify-content: flex-end; }
+    .custom-select { position: relative; width: 260px; user-select: none; }
+    .select-trigger { padding: 12px 20px; border-radius: 50px; background: var(--white); border: 1px solid rgba(193, 154, 107, 0.2); font-size: 0.9rem; font-weight: 500; color: var(--espresso); cursor: pointer; display: flex; justify-content: space-between; align-items: center; transition: all 0.3s; }
+    .select-trigger:hover { border-color: var(--caramel); }
+    .select-arrow { font-size: 1.2rem; transition: transform 0.3s; }
+    .custom-select.open .select-arrow { transform: rotate(180deg); }
+    .custom-options { position: absolute; top: calc(100% + 8px); left: 0; right: 0; background: var(--white); border-radius: 16px; border: 1px solid rgba(193, 154, 107, 0.2); box-shadow: 0 10px 30px rgba(0,0,0,0.1); opacity: 0; visibility: hidden; transform: translateY(-10px); transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); z-index: 100; overflow: hidden; }
+    .custom-select.open .custom-options { opacity: 1; visibility: visible; transform: translateY(0); }
+    .custom-option { padding: 14px 20px; font-size: 0.9rem; font-weight: 500; color: var(--text-soft); cursor: pointer; transition: all 0.2s; }
+    .custom-option:hover { background: var(--pearl); color: var(--espresso); }
+    .custom-option.selected { color: var(--espresso); font-weight: 600; background: rgba(193, 154, 107, 0.1); }
+
+    .reviews-container { max-width: 900px; margin: 0 auto 80px; padding: 0 24px; display: flex; flex-direction: column; gap: 24px; position: relative; z-index: 1; }
+    .review-card { background: var(--white); border-radius: var(--radius); padding: 40px; box-shadow: var(--shadow); border: 1px solid rgba(193, 154, 107, 0.2); opacity: 0; transform: translateY(30px); animation: cardAppear 0.6s forwards; transition: transform 0.3s, box-shadow 0.3s; position: relative; }
+    @keyframes cardAppear { to { opacity: 1; transform: translateY(0); } }
+    .review-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-hover); }
+    
+    .review-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 10px; }
+    .review-author { font-family: 'Playfair Display', serif; font-size: 1.4rem; color: var(--espresso); }
+    .review-date { color: var(--silver-dark); font-size: 0.9rem; }
+    .review-stars { color: var(--caramel); font-size: 1.2rem; margin-bottom: 16px; letter-spacing: 2px; }
+    .review-text { color: var(--text-soft); font-size: 1.05rem; line-height: 1.7; margin-bottom: 16px; }
+    
+    .review-tags { display: flex; gap: 8px; flex-wrap: wrap; }
+    .review-tag { background: var(--pearl); color: var(--text-soft); padding: 4px 12px; border-radius: 50px; font-size: 0.8rem; font-weight: 500; }
+
+    .load-more-wrap { text-align: center; margin-top: 40px; position: relative; z-index: 1; }
+    .btn-load-more { padding: 16px 40px; background: var(--white); border: 1px solid var(--silver); border-radius: 50px; font-size: 1rem; font-weight: 500; color: var(--espresso); transition: all 0.3s; }
+    .btn-load-more:hover { border-color: var(--caramel); transform: translateY(-2px); box-shadow: var(--shadow); }
+
+    @media (max-width: 1024px) { .nav-center { display: none; } .burger { display: flex; } .auth-btn { display: none; } }
+    @media (max-width: 900px) { .controls-bar { top: 65px; padding: 16px 0; } .sort-wrap { justify-content: stretch; } .custom-select { width: 100%; } .stats-container { grid-template-columns: 1fr; gap: 16px; } }
+    @media (max-width: 540px) { .nav-wrap { padding: 10px 16px; } .logo-img-wrapper { width: 45px; height: 45px; } .page-title { font-size: 2rem; } .review-card { padding: 24px; } }
+  </style>
+</head>
+<body>
+  <div class="liquid-silver"></div>
+
+  <header>
+    <div class="nav-wrap">
+      <a href="index.html" class="logo"><div class="logo-img-wrapper"><img src="logo.png.png" alt="ДОМ" class="logo-img"></div></a>
+           <nav class="nav-center">
+        <a href="menu.html">Меню</a>
+        <a href="delivery.html">Доставка</a>
+        <a href="reviews.html" class="active">Отзывы</a>
+        <a href="faq.html">FAQ</a>
+        <a href="index.html#contacts">Контакты</a>
+      </nav>
+      <div class="nav-right">
+        <button class="btn-nav" id="authBtn">Войти</button>
+        <button class="burger" id="burger"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <div class="overlay" id="overlay"></div>
+   <nav class="mobile-menu" id="mobileMenu">
+    <a href="menu.html">Меню</a>
+    <a href="delivery.html">Доставка</a>
+    <a href="reviews.html" style="color: var(--caramel); font-weight: bold;">Отзывы</a>
+    <a href="faq.html">FAQ</a>
+    <a href="index.html#contacts">Контакты</a>
+    <a href="#" class="mobile-auth-btn" id="mobileAuthBtn">Войти</a>
+  </nav>
+
+  <div class="page-header">
+    <h1 class="page-title">ОТЗЫВЫ ГОСТЕЙ</h1>
+    <p class="page-sub">Более 100 отзывов от наших гостей. Спасибо, что выбираете Кофейню ДОМ.</p>
+  </div>
+
+  <div class="stats-container">
+    <div class="stat-card">
+      <div class="stat-icon">⭐</div>
+      <div class="stat-value">4.9 <span class="star">★</span></div>
+      <div class="stat-label">Средняя оценка</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">💬</div>
+      <div class="stat-value">124</div>
+      <div class="stat-label">Всего отзывов</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">👍</div>
+      <div class="stat-value">98%</div>
+      <div class="stat-label">Рекомендуют</div>
+    </div>
+  </div>
+
+  <div class="controls-bar">
+    <div class="controls-inner">
+      <div class="filters" id="filters">
+        <button class="filter-btn active" data-filter="all">Все</button>
+        <button class="filter-btn" data-filter="5">5 ★</button>
+        <button class="filter-btn" data-filter="4">4 ★</button>
+      </div>
+      
+      <div class="sort-wrap">
+        <div class="custom-select" id="customSelect">
+          <div class="select-trigger" id="selectTrigger">
+            <span id="selectLabel">Сначала новые</span>
+            <span class="select-arrow">▼</span>
+          </div>
+          <div class="custom-options">
+            <div class="custom-option selected" data-value="newest">Сначала новые</div>
+            <div class="custom-option" data-value="oldest">Сначала старые</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="reviews-container" id="reviewsContainer"></div>
+  
+  <div class="load-more-wrap">
+    <button class="btn-load-more" id="loadMoreBtn">Показать еще</button>
+  </div>
+
+  <!-- FIREBASE (ИСПРАВЛЕНО) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
+    const firebaseConfig = { apiKey: "AIzaSyDcI0MxExksdIi6oz5BvDaHn5Exim-AgEI", authDomain: "dom-coffee.firebaseapp.com", projectId: "dom-coffee", storageBucket: "dom-coffee.firebasestorage.app", messagingSenderId: "323210559263", appId: "1:323210559263:web:b0605e6e409db00debba2a" };
+    const app = initializeApp(firebaseConfig); const auth = getAuth(app);
+
+    const authBtn = document.getElementById('authBtn');
+    const mobileAuthBtn = document.getElementById('mobileAuthBtn');
+
+    // ВСЕГДА ведём на страницу входа, никакого автоматического Google
+    function handleLogin(e) {
+      if (e) e.preventDefault();
+      window.location.href = 'account.html';
+    }
+    authBtn.addEventListener('click', handleLogin);
+    mobileAuthBtn.addEventListener('click', handleLogin);
+
+    onAuthStateChanged(auth, (user) => { 
+      if (user) { 
+        authBtn.textContent = "Личный кабинет"; 
+        mobileAuthBtn.textContent = "Личный кабинет"; 
+      } 
+      else { 
+        authBtn.textContent = "Войти"; 
+        mobileAuthBtn.textContent = "Войти"; 
+      }
+    });
+  </script>
+
+  <!-- ЛОГИКА ОТЗЫВОВ -->
+  <script>
+    const names = ['Анна С.', 'Михаил', 'Екатерина В.', 'Ольга', 'Дмитрий', 'Светлана', 'Алексей', 'Мария', 'Иван', 'Наталья', 'Сергей', 'Юлия'];
+    const tagsList = ['Постоянный гость', 'Работал за ноутбуком', 'Заказывал торт', 'Был с семьей', 'Пробовал десерты', 'Пил кофе с собой'];
+    const texts5 = [
+      'Заказывали "Торт БОМБА" на день рождения дочки. Это было невероятно! Мало того, что очень вкусно, так еще и эффектное появление с бенгальской свечой. Все гости были в шоке. Спасибо Галине за masterpiece!',
+      'Хожу сюда на завтраки. Драники с лососем и яйцом пашот — это лучшее, что я пробовал в Барнауле. Порции сытные, подача красивая. Очень уютное место.',
+      'Попробовала дубайский шоколад. Это просто гастрономический экстаз! Девочки-менеджеры всегда вежливые, помогают с выбором. Рекомендую всем сладкоежкам!',
+      'Брала бенто-торт на годовщину. Сделали за 15 минут, пока я ждала! Очень удобно, что можно выбрать любую начинку. Дизайн получился именно такой, как я просила.',
+      'Прекрасная кондитерская! Атмосфера невероятная, запах выпечки сводит с ума. Пробовали пасту карбонара и медовик — все на высшем уровне.',
+      'Самые вкусные сырники в городе! И бабл-ти тут отличный. Приходим всей семьей каждые выходные, персонал всегда приветливый.'
+    ];
+    const texts4 = ['Очень вкусные десерты, но в выходные бывает многолюдно. Советую бронировать столик заранее.', 'Торт на заказ был великолепен, но пришлось ждать чуть дольше. В остальном — 10 из 10.', 'Вкусный кофе и круассаны. Единственное, хотелось бы больше парковочных мест рядом.'];
+
+    let generatedReviews = [];
+    for (let i = 1; i <= 124; i++) {
+      const is5 = i % 4 !== 0; let rating, textArray;
+      if (is5) { rating = 5; textArray = texts5; } else { rating = 4; textArray = texts4; }
+      const date = new Date(); date.setDate(date.getDate() - i);
+      const randomTag = tagsList[Math.floor(Math.random() * tagsList.length)];
+      generatedReviews.push({ id: i, author: names[i % names.length], rating: rating, text: textArray[i % textArray.length], date: date, dateString: date.toLocaleDateString('ru-RU'), tag: randomTag });
+    }
+
+    const container = document.getElementById('reviewsContainer'); const filters = document.querySelectorAll('.filter-btn');
+    let currentFilter = 'all'; let currentSort = 'newest'; let visibleCount = 12;
+
+    function renderReviews() {
+      container.innerHTML = '';
+      let filtered = [...generatedReviews];
+      if (currentFilter !== 'all') filtered = filtered.filter(r => r.rating === parseInt(currentFilter));
+      if (currentSort === 'newest') filtered.sort((a, b) => b.date - a.date); else filtered.sort((a, b) => a.date - b.date);
+
+      const toRender = filtered.slice(0, visibleCount);
+      toRender.forEach((review, index) => {
+        const card = document.createElement('div'); card.className = 'review-card'; card.style.animationDelay = `${(index % 12) * 0.05}s`;
+        let stars = ''; for (let s = 0; s < 5; s++) stars += s < review.rating ? '★' : '☆';
+
+        card.innerHTML = `
+          <div class="review-header"><div class="review-author">${review.author}</div><div class="review-date">${review.dateString}</div></div>
+          <div class="review-stars">${stars}</div>
+          <div class="review-text">${review.text}</div>
+          <div class="review-tags"><div class="review-tag">${review.tag}</div></div>
+        `;
+        container.appendChild(card);
+      });
+
+      const loadMoreBtn = document.getElementById('loadMoreBtn');
+      if (visibleCount >= filtered.length) loadMoreBtn.style.display = 'none'; else loadMoreBtn.style.display = 'inline-block';
+    }
+
+    filters.forEach(btn => { btn.addEventListener('click', () => { filters.forEach(b => b.classList.remove('active')); btn.classList.add('active'); currentFilter = btn.dataset.filter; visibleCount = 12; renderReviews(); }); });
+    
+    const customSelect = document.getElementById('customSelect'); const selectTrigger = document.getElementById('selectTrigger'); const selectLabel = document.getElementById('selectLabel'); const options = document.querySelectorAll('.custom-option');
+    selectTrigger.addEventListener('click', (e) => { e.stopPropagation(); customSelect.classList.toggle('open'); });
+    options.forEach(opt => { opt.addEventListener('click', () => { options.forEach(o => o.classList.remove('selected')); opt.classList.add('selected'); selectLabel.textContent = opt.textContent; currentSort = opt.dataset.value; customSelect.classList.remove('open'); visibleCount = 12; renderReviews(); }); });
+    document.addEventListener('click', (e) => { if (!customSelect.contains(e.target)) customSelect.classList.remove('open'); });
+
+    document.getElementById('loadMoreBtn').addEventListener('click', () => { visibleCount += 12; renderReviews(); });
+    renderReviews();
+
+    const burger = document.getElementById('burger'); const mobileMenu = document.getElementById('mobileMenu'); const overlay = document.getElementById('overlay');
+    burger.addEventListener('click', () => { const isOpen = mobileMenu.classList.contains('open'); burger.classList.toggle('active', !isOpen); mobileMenu.classList.toggle('open', !isOpen); overlay.classList.toggle('show', !isOpen); });
+    overlay.addEventListener('click', () => { burger.classList.remove('active'); mobileMenu.classList.remove('open'); overlay.classList.remove('show'); });
+  </script>
+</body>
+</html>
