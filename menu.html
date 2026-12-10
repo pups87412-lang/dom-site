@@ -383,12 +383,12 @@
 
   <div class="toast-overlay" id="toastOverlay">
     <div class="toast-box">
-      <div class="toast-icon">🛒</div>
-      <h2 class="toast-title">Товар добавлен!</h2>
-      <p class="toast-desc">Отличный выбор. Что делаем дальше?</p>
+      <div class="toast-icon" id="toastIcon">🛒</div>
+      <h2 class="toast-title" id="toastTitle">Товар добавлен!</h2>
+      <p class="toast-desc" id="toastDesc">Отличный выбор. Что делаем дальше?</p>
       <div class="toast-actions">
-        <button class="toast-btn-primary" onclick="openCartFromToast()">Перейти в корзину</button>
-        <button class="toast-btn-secondary" onclick="closeToast()">Вернуться к выбору</button>
+        <button class="toast-btn-primary" id="toastPrimaryBtn" onclick="openCartFromToast()">Перейти в корзину</button>
+        <button class="toast-btn-secondary" id="toastSecondaryBtn" onclick="closeToast()">Вернуться к выбору</button>
       </div>
     </div>
   </div>
@@ -460,11 +460,6 @@
         updateCartUI();
       }
     });
-
-    window.reauthenticateUser = async (password) => {
-      const credential = firebase.auth.EmailAuthProvider.credential(window.currentAuthUser.email, password);
-      return window.currentAuthUser.reauthenticateWithCredential(credential);
-    };
   </script>
 
   <script>
@@ -545,6 +540,7 @@
     let currentSort = 'default';
     let cart = JSON.parse(localStorage.getItem('dom_cart')) || [];
     let editingIndex = -1;
+    let isCheckingOut = false;
 
     function renderProducts() {
       grid.innerHTML = '';
@@ -754,6 +750,8 @@
           unit: product.unit
         };
         editingIndex = -1;
+        showSuccessToast(); // Показываем окно успеха
+        return; // Не вызываем renderProducts сразу
       } else {
         const existingIndex = cart.findIndex(item => 
           item.id === id && item.filling === filling && item.weight === weight
@@ -772,13 +770,12 @@
             unit: product.unit
           });
         }
+        saveCart(); 
+        renderProducts(); 
+        updateCartUI(); 
+        closeProductModal();
+        showToast();
       }
-
-      saveCart(); 
-      renderProducts(); 
-      updateCartUI(); 
-      showToast();
-      closeProductModal();
     }
 
     filters.forEach(btn => { 
@@ -807,6 +804,13 @@
       }); 
     });
     document.addEventListener('click', (e) => { if (!customSelect.contains(e.target)) customSelect.classList.remove('open'); });
+
+    function hasDeliveryItems() {
+      return cart.some(item => {
+        const product = products.find(p => p.id === item.id);
+        return product && (product.category === 'cakes' || product.category === 'bento');
+      });
+    }
 
     function updateCartUI() {
       const countEl = document.getElementById('cartCount'); 
@@ -852,10 +856,14 @@
       footer.style.display = 'block';
       
       const deliveryInfoEl = document.getElementById('deliveryInfo');
-      if (total >= 5000) {
-        deliveryInfoEl.innerHTML = '<span class="delivery-free">Доставка бесплатно</span>';
+      if (hasDeliveryItems()) {
+        if (total >= 5000) {
+          deliveryInfoEl.innerHTML = '<span class="delivery-free">Доставка бесплатно</span>';
+        } else {
+          deliveryInfoEl.innerHTML = 'Доставка +300 ₽';
+        }
       } else {
-        deliveryInfoEl.innerHTML = 'Доставка +300 ₽';
+        deliveryInfoEl.innerHTML = '';
       }
     }
 
@@ -956,9 +964,21 @@
     window.showCheckoutForm = function() { 
       document.getElementById('toCheckoutBtn').style.display = 'none'; 
       document.getElementById('checkoutForm').classList.add('active'); 
+      isCheckingOut = true;
       
       const savedName = window.currentAuthUser ? window.currentAuthUser.displayName : '';
       if (savedName && !document.getElementById('checkoutName').value) document.getElementById('checkoutName').value = savedName;
+
+      // Скрываем выбор доставки, если нет подходящих товаров
+      const methodSelect = document.getElementById('checkoutMethodSelect');
+      if (hasDeliveryItems()) {
+        methodSelect.style.display = 'block';
+      } else {
+        methodSelect.style.display = 'none';
+        // Принудительно ставим самовывоз
+        document.getElementById('checkoutMethodLabel').textContent = 'Самовывоз (ул. Энтузиастов, 59)';
+        document.getElementById('addressGroup').style.display = 'none';
+      }
     }
 
     window.toggleCheckoutSelect = function() {
@@ -992,7 +1012,7 @@
       
       const name = document.getElementById('checkoutName').value.trim();
       const phone = document.getElementById('checkoutPhone').value.trim();
-      const method = document.querySelector('#checkoutMethodOptions .selected').dataset.value;
+      const method = hasDeliveryItems() ? document.querySelector('#checkoutMethodOptions .selected').dataset.value : 'pickup';
       const address = document.getElementById('checkoutAddress').value.trim();
       const comment = document.getElementById('checkoutComment').value.trim();
       const password = document.getElementById('checkoutPassword').value;
@@ -1073,9 +1093,37 @@
       document.getElementById('toCheckoutBtn').style.display = 'block';
     }
 
-    function showToast() { document.getElementById('toastOverlay').classList.add('show'); }
-    window.closeToast = function() { document.getElementById('toastOverlay').classList.remove('show'); }
-    window.openCartFromToast = function() { closeToast(); cartSidebar.classList.add('open'); cartOverlay.classList.add('show'); }
+    function showToast() { 
+      document.getElementById('toastIcon').textContent = '🛒';
+      document.getElementById('toastTitle').textContent = 'Товар добавлен!';
+      document.getElementById('toastDesc').textContent = 'Отличный выбор. Что делаем дальше?';
+      document.getElementById('toastPrimaryBtn').textContent = 'Перейти в корзину';
+      document.getElementById('toastSecondaryBtn').textContent = 'Вернуться к выбору';
+      document.getElementById('toastOverlay').classList.add('show'); 
+    }
+
+    function showSuccessToast() {
+      document.getElementById('toastIcon').textContent = '✅';
+      document.getElementById('toastTitle').textContent = 'Изменения успешны!';
+      document.getElementById('toastDesc').textContent = 'Ваш заказ обновлен.';
+      document.getElementById('toastPrimaryBtn').textContent = 'Вернуться в корзину';
+      document.getElementById('toastSecondaryBtn').textContent = 'Закрыть';
+      document.getElementById('toastOverlay').classList.add('show'); 
+      
+      saveCart(); 
+      updateCartUI(); 
+      closeProductModal();
+    }
+
+    window.closeToast = function() { 
+      document.getElementById('toastOverlay').classList.remove('show'); 
+    }
+    
+    window.openCartFromToast = function() { 
+      closeToast(); 
+      cartSidebar.classList.add('open'); 
+      cartOverlay.classList.add('show'); 
+    }
 
     window.showWarning = function(text) { document.getElementById('warningText').textContent = text; document.getElementById('warningModal').classList.add('show'); }
     window.closeWarning = function() { document.getElementById('warningModal').classList.remove('show'); }
